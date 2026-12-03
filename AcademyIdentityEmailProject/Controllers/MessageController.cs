@@ -14,8 +14,8 @@ namespace AcademyIdentityEmailProject.Controllers
 
 		public IActionResult Inbox()
 		{
-			var value = _emailContext.Messages.ToList();
-			return View(value);
+			var values = _emailContext.Messages.ToList();
+			return View(values);
 		}
 		public IActionResult Sendbox()
 		{

@@ -1,4 +1,12 @@
+using AcademyIdentityEmailProject.Context;
+using AcademyIdentityEmailProject.Entities;
+using Microsoft.AspNetCore.Identity;
+
 var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddDbContext<EmailContext>();
+
+builder.Services.AddIdentity<AppUser,IdentityRole>().AddEntityFrameworkStores<EmailContext>().AddDefaultTokenProviders();
 
 // Add services to the container.
 builder.Services.AddControllersWithViews().AddRazorRuntimeCompilation();
@@ -15,6 +23,7 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseStatusCodePagesWithReExecute("/ErrorPages/Page{0}", "?statucCode=0");
 app.UseRouting();
 
 app.UseAuthorization();

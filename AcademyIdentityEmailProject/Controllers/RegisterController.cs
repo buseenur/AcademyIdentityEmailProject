@@ -1,7 +1,11 @@
 ﻿using AcademyIdentityEmailProject.Entities;
 using AcademyIdentityEmailProject.Models;
+using MailKit;
+using MailKit.Net.Smtp;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using MimeKit;
+using System.Runtime.InteropServices.Marshalling;
 
 namespace AcademyIdentityEmailProject.Controllers
 {
@@ -21,20 +25,45 @@ namespace AcademyIdentityEmailProject.Controllers
 		[HttpPost]
 		public async Task<IActionResult> SignUp(UserRegisterViewModel userRegisterViewModel)
 		{
+			Random random = new Random();
+			int validationCode = random.Next(100000, 1000000);
+
 			AppUser appUser = new AppUser()
 			{
 				Name = userRegisterViewModel.Name,
 				SurName = userRegisterViewModel.SurName,
 				Email = userRegisterViewModel.Email,
-				UserName = userRegisterViewModel.Username
+				UserName = userRegisterViewModel.Username,
+				ValidCode = validationCode,
 			};
-			var result = await _userManager.CreateAsync(appUser,userRegisterViewModel.Password);
+			var result = await _userManager.CreateAsync(appUser, userRegisterViewModel.Password);
 			if (result.Succeeded)
 			{
+				MimeMessage mimeMessage = new MimeMessage();
+
+				MailboxAddress mailboxAddressFrom = new MailboxAddress("Identity Postane", "email");
+				mimeMessage.From.Add(mailboxAddressFrom);
+
+				MailboxAddress mailboxAddressTo = new MailboxAddress(userRegisterViewModel.Name + " " + userRegisterViewModel.SurName, userRegisterViewModel.Email);
+				mimeMessage.To.Add(mailboxAddressTo);
+
+				mimeMessage.Subject = "Doğrulama Kodu";
+
+				var bodyBuilder = new BodyBuilder();
+				bodyBuilder.TextBody = "Doğrulama kodunuz: " + validationCode;
+				mimeMessage.Body = bodyBuilder.ToMessageBody();
+
+				SmtpClient smtpClient = new SmtpClient();
+				smtpClient.Connect("smtp.gmail.com", 587, false);
+				smtpClient.Authenticate("email", "uygulama şifresi");
+				smtpClient.Send(mimeMessage);
+				smtpClient.Disconnect(true);
+
+
 				return RedirectToAction("SignIn", "Login");
 			}
 			return View();
-			 
+
 		}
 	}
 }
