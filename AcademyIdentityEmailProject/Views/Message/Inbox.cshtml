@@ -145,7 +145,7 @@
                         <label class="mail-select"><input class="form-check-input mail-check" type="checkbox" value="@mail.MessageId" aria-label="Mesajı seç"></label>
                         <span class="mail-avatar @AvatarClass(mail.SenderEmail)">@Initials(name)</span>
                         <span class="mail-sender" title="@mail.SenderEmail">@name</span>
-                        <a asp-controller="Message" asp-action="MessageDetail" asp-route-id="@mail.MessageId" class="mail-body">
+                        <a href="/Message/MessageDetail/@mail.MessageId" class="mail-body">
                             <span class="mail-subject">@mail.Subject</span>
                             <span class="mail-preview">@Preview(mail.MessageDetail)</span>
                         </a>

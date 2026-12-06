@@ -1,12 +1,50 @@
 using AcademyIdentityEmailProject.Context;
 using AcademyIdentityEmailProject.Entities;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using System.Security.Principal;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddDbContext<EmailContext>();
 
-builder.Services.AddIdentity<AppUser,IdentityRole>().AddEntityFrameworkStores<EmailContext>().AddDefaultTokenProviders();
+
+
+builder.Services.AddIdentity<AppUser, IdentityRole>(options =>
+{
+	// E-posta doðrulanmadan giriþ yapýlamaz.
+	options.SignIn.RequireConfirmedEmail = true;
+
+	// Baþarýsýz giriþ denemeleri
+	options.Lockout.MaxFailedAccessAttempts = 5;
+
+	// Kilitlenme süresi
+	options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
+
+	// Yeni kullanýcýlar için kilitleme özelliði
+	options.Lockout.AllowedForNewUsers = true;
+
+})
+.AddEntityFrameworkStores<EmailContext>()
+.AddDefaultTokenProviders();
+
+
+
+//E-posta doðrulama
+
+//builder.Services.AddIdentity<AppUser, IdentityRole>(options =>
+//{
+//	options.SignIn.RequireConfirmedEmail = true;
+
+//})
+//.AddEntityFrameworkStores<EmailContext>()
+//.AddDefaultTokenProviders();
+
+//Identity eklemesi
+
+//builder.Services.AddIdentity<AppUser, IdentityRole>() 
+//    .AddEntityFrameworkStores<EmailContext>()
+//    .AddDefaultTokenProviders();
 
 // Add services to the container.
 builder.Services.AddControllersWithViews().AddRazorRuntimeCompilation();
@@ -26,13 +64,16 @@ app.UseHttpsRedirection();
 app.UseStatusCodePagesWithReExecute("/ErrorPages/Page{0}", "?statucCode=0");
 app.UseRouting();
 
+app.UseAuthentication();
+
+app.UseAuthorization();
 app.UseAuthorization();
 
 app.MapStaticAssets();
 
 app.MapControllerRoute(
     name: "default",
-    pattern: "{controller=Home}/{action=Index}/{id?}")
+    pattern: "{controller=Register}/{action=SignUp}/{id?}")
     .WithStaticAssets();
 
 

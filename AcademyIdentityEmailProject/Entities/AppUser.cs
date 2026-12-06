@@ -9,5 +9,7 @@ namespace AcademyIdentityEmailProject.Entities
 		public string? ImageUrl { get; set; }
 		public string? Description { get; set; }
 		public int? ValidCode { get; set; }
+		public DateTime? ValidCodeExpireDate { get; set; }
+		public DateTime? LastVerificationEmailSentAt { get; set; }
 	}
 }

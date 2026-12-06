@@ -11,5 +11,7 @@
 		public bool IsRead { get; set; }
 		public int CategoryId { get; set; }
 		public Category Category { get; set; }
+		public bool IsDraft { get; set; }
+		public bool IsStarred { get; set; }
 	}
 }
