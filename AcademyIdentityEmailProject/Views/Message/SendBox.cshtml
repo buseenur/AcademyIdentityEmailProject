@@ -177,5 +177,28 @@
             <span class="d-none d-sm-inline">Mesajlar 30 gün sonra arşive taşınır.</span>
         </div>
     </section>
+
+    <script>
+        document.querySelectorAll(".mail-item").forEach(item => {
+
+            item.addEventListener("click", function (e) {
+
+                // Checkbox seçimine müdahale etme
+                if (e.target.closest(".mail-select")) {
+                    return;
+                }
+
+                // Mesajın kendi bağlantısını normal çalıştır
+                if (e.target.closest(".mail-body")) {
+                    return;
+                }
+
+                const messageId = this.dataset.id;
+
+                window.location.href = `/Message/MessageDetail/${messageId}`;
+            });
+
+        });
+    </script>
 </main>
 

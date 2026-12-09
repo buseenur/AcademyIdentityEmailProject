@@ -1,1 +1,274 @@
-﻿
+﻿@model AcademyIdentityEmailProject.Entities.Message// Kendi Message entity veya ViewModel yolunu yazmalısın
+
+@{
+    ViewData["Title"] = "Mesaj Detayı";
+    Layout = "~/Views/MessageLayout/Index.cshtml"; // Kendi Layout yolun
+    var senderInitial = !string.IsNullOrWhiteSpace(Model?.SenderEmail)
+        ? Model.SenderEmail.Substring(0, 1).ToUpper()
+        : "?";
+}
+
+<style>
+    :root {
+        --sage-primary: #3b6e52;
+        --sage-light: #e6f0ea;
+        --sage-hover: #2f5841;
+        --beige-bg: #f8f6f0;
+        --beige-border: #e6e2d6;
+        --text-dark: #2c3531;
+        --text-muted: #6c757d;
+    }
+
+    .detail-wrapper {
+        background-color: #ffffff;
+        border: 1px solid var(--beige-border);
+        border-radius: 14px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.02);
+        overflow: hidden;
+    }
+
+    .detail-toolbar {
+        background-color: var(--beige-bg);
+        border-bottom: 1px solid var(--beige-border);
+        padding: 12px 20px;
+    }
+
+    .btn-postane-outline {
+        background-color: #ffffff;
+        border: 1px solid var(--beige-border);
+        color: var(--text-dark);
+        border-radius: 8px;
+        padding: 6px 14px;
+        font-size: 0.875rem;
+        font-weight: 500;
+        transition: all 0.2s ease;
+    }
+
+        .btn-postane-outline:hover {
+            background-color: var(--sage-light);
+            border-color: var(--sage-primary);
+            color: var(--sage-primary);
+        }
+
+    .btn-postane-star.active {
+        background-color: #fff8e6;
+        border-color: #f5c542;
+        color: #d49b00;
+    }
+
+    .btn-postane-primary {
+        background-color: var(--sage-primary);
+        border: none;
+        color: #ffffff;
+        border-radius: 8px;
+        padding: 8px 20px;
+        font-weight: 500;
+        transition: background 0.2s;
+    }
+
+        .btn-postane-primary:hover {
+            background-color: var(--sage-hover);
+            color: #ffffff;
+        }
+
+    .sender-avatar {
+        width: 46px;
+        height: 46px;
+        border-radius: 50%;
+        background-color: #e8e4d9;
+        color: var(--text-dark);
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1rem;
+    }
+
+    .category-badge {
+        background-color: var(--sage-light);
+        color: var(--sage-primary);
+        font-size: 0.78rem;
+        font-weight: 600;
+        padding: 4px 10px;
+        border-radius: 20px;
+    }
+
+    .message-body-content {
+        font-size: 0.96rem;
+        line-height: 1.7;
+        color: #2b2b2b;
+        min-height: 180px;
+        white-space: pre-line;
+    }
+
+    .quick-reply-box {
+        background-color: var(--beige-bg);
+        border-top: 1px solid var(--beige-border);
+        padding: 20px;
+    }
+</style>
+
+<div class="container-fluid py-3">
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success border-0 shadow-sm rounded-3 mb-3" style="background-color: var(--sage-light); color: var(--sage-primary);">
+            <i class="bi bi-check-circle-fill me-2"></i> @TempData["SuccessMessage"]
+        </div>
+    }
+
+    <div class="detail-wrapper">
+        <!-- 1. Üst Aksiyon Çubuğu -->
+        <div class="detail-toolbar d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <a href="/Message/Inbox" class="btn btn-postane-outline" title="Gelen Kutusuna Dön">
+                    <i class="bi bi-arrow-left me-1"></i> Geri
+                </a>
+
+                <a href="/Message/MarkAsUnread/@Model.MessageId" class="btn btn-postane-outline" title="Okunmadı Yap">
+                    <i class="bi bi-envelope me-1"></i> Okunmadı Yap
+                </a>
+
+                <a href="/Message/ToggleStar/@Model.MessageId"
+                   class="btn btn-postane-outline btn-postane-star @(Model.IsStarred ? "active" : "")">
+                    <i class="bi @(Model.IsStarred ? "bi-star-fill" : "bi-star") me-1"></i>
+                    @(Model.IsStarred ? "Yıldızlı" : "Yıldızla")
+                </a>
+
+                @if (ViewBag.IsSender == true)
+                {
+                    <a href="/Message/SaveToDraft/@Model.MessageId"
+                       class="btn btn-postane-outline"
+                       title="Bu mesajı taslak olarak kaydet">
+                        <i class="bi bi-file-earmark-text me-1"></i>
+                        Taslağa Kaydet
+                    </a>
+                }
+            </div>
+
+            <div class="d-flex align-items-center gap-2">
+                @if (Model.Category != null && !string.IsNullOrWhiteSpace(Model.Category.CategoryName))
+                {
+                    <span class="category-badge">
+                        <i class="bi bi-tag-fill me-1"></i> @Model.Category.CategoryName
+                    </span>
+                }
+
+                <a href="/Message/MoveToTrash/@Model.MessageId" class="btn btn-postane-outline text-danger"
+                   onclick="return confirm('Bu mesajı çöp kutusuna taşımak istediğinize emin misiniz?');">
+                    <i class="bi bi-trash me-1"></i> Sil
+                </a>
+            </div>
+        </div>
+
+        <!-- 2. Konu ve Gönderen Bilgileri -->
+        <div class="p-4 border-bottom">
+            <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+                <h4 class="fw-bold mb-0" style="color: var(--text-dark);">@Model.Subject</h4>
+                <span class="text-muted small text-nowrap">
+                    <i class="bi bi-clock me-1"></i> @Model.SendDate.ToString("dd MMM yyyy, HH:mm")
+                </span>
+            </div>
+
+            <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="sender-avatar">
+                        @senderInitial
+                    </div>
+                    <div>
+                        <div class="fw-semibold" style="color: var(--text-dark);">
+                            @Model.SenderEmail
+                        </div>
+                        <div class="text-muted small">
+                            Alıcı: <span class="text-dark">@Model.ReceiverEmail</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="button" class="btn btn-postane-outline" onclick="openActionPanel('reply')">
+                        <i class="bi bi-reply me-1"></i> Yanıtla
+                    </button>
+                    <button type="button" class="btn btn-postane-outline" onclick="openActionPanel('forward')">
+                        <i class="bi bi-forward me-1"></i> İlet
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. Mesaj İçeriği -->
+        <div class="p-4">
+            <div class="message-body-content">
+                @Html.Raw(Model.MessageDetail)
+            </div>
+        </div>
+
+        <!-- 4. Dinamik Yanıtla / Başka Kullanıcıya İlet Paneli -->
+        <div id="actionPanel" class="quick-reply-box d-none">
+            <form method="post" action="/Message/SendMessage">
+                <input type="hidden" name="ParentMessageId" value="@Model.MessageId" />
+
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h6 id="actionPanelTitle" class="fw-bold mb-0" style="color: var(--sage-primary);">Yanıtla</h6>
+                    <button type="button" class="btn-close btn-sm" onclick="closeActionPanel()"></button>
+                </div>
+
+                <div class="mb-2">
+                    <input type="email" id="receiverInput" name="ReceiverEmail" class="form-control form-control-sm"
+                           placeholder="Alıcı e-posta adresi..." required />
+                </div>
+
+                <div class="mb-2">
+                    <input type="text" id="subjectInput" name="Subject" class="form-control form-control-sm" required />
+                </div>
+
+                <div class="mb-3">
+                    <textarea id="contentInput" name="MessageDetail" rows="4" class="form-control form-control-sm"
+                              placeholder="Mesajınızı buraya yazın..." required></textarea>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2">
+                    <button type="button" class="btn btn-postane-outline btn-sm" onclick="closeActionPanel()">Vazgeç</button>
+                    <button type="submit" class="btn btn-postane-primary btn-sm">
+                        <i class="bi bi-send me-1"></i> Gönder
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    function openActionPanel(mode) {
+        const panel = document.getElementById('actionPanel');
+        const title = document.getElementById('actionPanelTitle');
+        const receiver = document.getElementById('receiverInput');
+        const subject = document.getElementById('subjectInput');
+        const content = document.getElementById('contentInput');
+
+        const senderEmail = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.SenderEmail ?? ""));
+        const originalSubject = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Subject ?? ""));
+        const originalBody = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.MessageDetail ?? ""));
+
+        panel.classList.remove('d-none');
+
+        if (mode === 'reply') {
+            title.innerText = 'Göndereni Yanıtla';
+            receiver.value = senderEmail;
+            receiver.readOnly = true;
+            subject.value = 'Re: ' + originalSubject;
+            content.value = '';
+            content.focus();
+        } else if (mode === 'forward') {
+            title.innerText = 'Mesajı İlet';
+            receiver.value = '';
+            receiver.readOnly = false;
+            subject.value = 'Fwd: ' + originalSubject;
+            content.value = '\n\n---------- İletilen Mesaj ----------\nGönderen: ' + senderEmail + '\nKonu: ' + originalSubject + '\n\n' + originalBody;
+            receiver.focus();
+        }
+    }
+
+    function closeActionPanel() {
+        document.getElementById('actionPanel').classList.add('d-none');
+    }
+</script>

@@ -1,0 +1,82 @@
+﻿@using System.Globalization
+@using AcademyIdentityEmailProject.Entities
+@model List<Message>
+
+@{
+    ViewData["Title"] = "Taslaklar";
+    Layout = "~/Views/MessageLayout/Index.cshtml";
+
+    var tr = new CultureInfo("tr-TR");
+}
+
+<div class="container-fluid py-3">
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h4 class="fw-bold mb-1">Taslaklar</h4>
+            <span class="text-muted small">
+                Kaydedilmiş taslak mesajlarınız
+            </span>
+        </div>
+
+        <span class="badge rounded-pill"
+              style="background-color:#e6f0ea; color:#3b6e52;">
+            @Model.Count mesaj
+        </span>
+    </div>
+
+    <div class="list-group">
+
+        @if (Model.Any())
+        {
+            @foreach (var mail in Model)
+            {
+                <a asp-controller="Message"
+                   asp-action="MessageDetail"
+                   asp-route-id="@mail.MessageId"
+                   class="list-group-item list-group-item-action d-flex align-items-center gap-3 py-3">
+
+                    <div class="rounded-circle d-flex align-items-center justify-content-center"
+                         style="width:42px; height:42px; background:#e6f0ea; color:#3b6e52;">
+                        <i class="bi bi-file-earmark-text"></i>
+                    </div>
+
+                    <div class="flex-grow-1">
+                        <div class="fw-semibold">
+                            @mail.ReceiverEmail
+                        </div>
+
+                        <div class="text-dark">
+                            @mail.Subject
+                        </div>
+
+                        <div class="text-muted small">
+                            @(mail.MessageDetail?.Length > 80
+                                                ? mail.MessageDetail.Substring(0, 80) + "..."
+                                                : mail.MessageDetail)
+                </div>
+            </div>
+
+                    <div class="text-muted small text-nowrap">
+                        @mail.SendDate.ToString("dd MMM yyyy HH:mm", tr)
+                    </div>
+
+                </a>
+                }
+        }
+        else
+        {
+            <div class="text-center py-5">
+                <i class="bi bi-file-earmark-text fs-1"
+                   style="color:#9aaa9e;"></i>
+
+                <h6 class="mt-3">Henüz taslak mesajınız yok.</h6>
+
+                <p class="text-muted small">
+                    Kaydettiğiniz mesajlar burada görünecek.
+                </p>
+            </div>
+        }
+
+    </div>
+</div>

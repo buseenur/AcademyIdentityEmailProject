@@ -114,8 +114,16 @@
             <button type="button" class="icon-btn bulk-action" id="markUnreadBtn" data-bs-toggle="tooltip" data-bs-title="Okunmadı olarak işaretle" aria-label="Okunmadı olarak işaretle">
                 <i class="bi bi-envelope"></i>
             </button>
-            <button type="button" class="icon-btn bulk-action" id="deleteBtn" data-bs-toggle="tooltip" data-bs-title="Sil" aria-label="Sil">
+            <button type="button" class="icon-btn bulk-action" id="deleteBtn" asp-action="DeleteMessage" data-bs-toggle="tooltip" data-bs-title="Sil" aria-label="Sil">
                 <i class="bi bi-trash3"></i>
+            </button>
+            <button type="button"
+                    class="icon-btn bulk-action"
+                    id="starBtn"
+                    data-bs-toggle="tooltip"
+                    data-bs-title="Favorilere ekle"
+                    aria-label="Favorilere ekle">
+                <i class="bi bi-star"></i>
             </button>
 
             <span class="toolbar-divider"></span>
@@ -145,7 +153,10 @@
                         <label class="mail-select"><input class="form-check-input mail-check" type="checkbox" value="@mail.MessageId" aria-label="Mesajı seç"></label>
                         <span class="mail-avatar @AvatarClass(mail.SenderEmail)">@Initials(name)</span>
                         <span class="mail-sender" title="@mail.SenderEmail">@name</span>
-                        <a href="/Message/MessageDetail/@mail.MessageId" class="mail-body">
+                        <a asp-controller="Message"
+                           asp-action="MessageDetail"
+                           asp-route-id="@mail.MessageId"
+                           class="mail-body">
                             <span class="mail-subject">@mail.Subject</span>
                             <span class="mail-preview">@Preview(mail.MessageDetail)</span>
                         </a>
@@ -173,6 +184,28 @@
             <span class="d-none d-sm-inline">Mesajlar 30 gün sonra arşive taşınır.</span>
         </div>
     </section>
+    <script>
+        document.querySelectorAll(".mail-item").forEach(item => {
+
+            item.addEventListener("click", function (e) {
+
+                // Checkbox tıklamasında yönlendirme yapma
+                if (e.target.closest(".mail-select")) {
+                    return;
+                }
+
+                // Gerçek bağlantıya tıklandıysa normal çalışsın
+                if (e.target.closest("a")) {
+                    return;
+                }
+
+                const messageId = this.dataset.id;
+
+                window.location.href = `/Message/MessageDetail/${messageId}`;
+            });
+
+        });
+    </script>
 </main>
 
 

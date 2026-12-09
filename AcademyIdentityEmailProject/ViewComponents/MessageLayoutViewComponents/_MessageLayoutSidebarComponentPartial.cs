@@ -35,25 +35,39 @@ namespace AcademyIdentityEmailProject.ViewComponents.MessageLayoutViewComponents
 		//	return View(unreadCount);
 		//}
 
+
 		public async Task<IViewComponentResult> InvokeAsync()
 		{
 			var user = await _userManager.GetUserAsync(HttpContext.User);
 
 			if (user == null)
 			{
-				return View(0);
+				ViewBag.UnreadCount = 0;
+				ViewBag.DraftCount = 0;
+				ViewBag.StarredCount = 0;
+
+				return View();
 			}
 
-			var unreadCount = await _emailContext.Messages.CountAsync(x => x.ReceiverEmail == user.Email && !x.IsRead);
+			var unreadCount = await _emailContext.Messages
+				.CountAsync(x => x.ReceiverEmail == user.Email && !x.IsRead);
+
+			var draftCount = await _emailContext.Messages
+				.CountAsync(x => x.SenderEmail == user.Email && x.IsDraft);
+
+			var starredCount = await _emailContext.Messages
+				.CountAsync(x => (x.SenderEmail == user.Email || x.ReceiverEmail == user.Email)
+								 && x.IsStarred);
+
+
+			ViewBag.InboxCount = await _emailContext.Messages.CountAsync(x => x.ReceiverEmail == user.Email);
+
 			ViewBag.UnreadCount = unreadCount;
-
-			var draftCount = await _emailContext.Messages.CountAsync(x => x.SenderEmail == user.Email && x.IsDraft);
 			ViewBag.DraftCount = draftCount;
-
-			var starredCount = await _emailContext.Messages.CountAsync(x => (x.SenderEmail == user.Email || x.ReceiverEmail == user.Email) && x.IsStarred);
 			ViewBag.StarredCount = starredCount;
 
-			return View(unreadCount);
+			return View();
 		}
+
 	}
 }

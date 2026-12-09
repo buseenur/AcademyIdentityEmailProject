@@ -33,6 +33,19 @@ namespace AcademyIdentityEmailProject.Controllers
 			return View(message);
 		}
 
+		[HttpGet]
+		public async Task<IActionResult> InboxCount()
+		{
+			var user = await _userManager.GetUserAsync(User);
+
+			ViewBag.InboxCount = await _emailContext.Messages
+				.CountAsync(x => x.ReceiverEmail == user.Email && !x.IsRead);
+
+			return View();
+		}
+
+
+
 		public async Task<IActionResult> Sendbox()
 		{
 			var sender = await _userManager.GetUserAsync(User); /*sisteme giriş yapan,login olan kullanıcıyı temsil ediyo*/
@@ -42,6 +55,30 @@ namespace AcademyIdentityEmailProject.Controllers
 				.ToList();
 
 			return View(messageList);
+		}
+
+
+		[HttpGet]
+		public async Task<IActionResult> DraftCount()
+		{
+			var user = await _userManager.GetUserAsync(User);
+
+			ViewBag.Draft = await _emailContext.Messages
+				.CountAsync(x => x.SenderEmail == user.Email && x.IsDraft);
+
+			return View();
+		}
+
+		public async Task<IActionResult> Drafts()
+		{
+			var user = await _userManager.GetUserAsync(User);
+
+			var draftMessages = await _emailContext.Messages
+				.Where(x => x.SenderEmail == user.Email && x.IsDraft)
+				.OrderByDescending(x => x.SendDate)
+				.ToListAsync();
+
+			return View(draftMessages);
 		}
 
 		[HttpGet]
@@ -64,7 +101,133 @@ namespace AcademyIdentityEmailProject.Controllers
 			return RedirectToAction("Sendbox");
 		}
 
-	
+		[HttpGet]
+		public async Task<IActionResult> MessageDetail(int id)
+		{
+			// 1. Giriş yapan kullanıcıyı bul
+			var user = await _userManager.GetUserAsync(User);
+
+			if (user == null)
+			{
+				return Challenge();
+			}
+
+			// 2. Mesajı ve kategorisini veritabanından getir
+			var message = await _emailContext.Messages
+				.Include(x => x.Category)
+				.FirstOrDefaultAsync(x => x.MessageId == id);
+
+			if (message == null)
+			{
+				return NotFound();
+			}
+
+			// 3. Kullanıcının mesajın göndericisi veya alıcısı olduğunu kontrol et
+			bool isReceiver = message.ReceiverEmail == user.Email;
+			bool isSender = message.SenderEmail == user.Email;
+			ViewBag.IsSender = isSender;
+
+			if (!isReceiver && !isSender)
+			{
+				return Forbid();
+			}
+
+			// 4. Mesajı alıcı açtıysa okunmuş olarak işaretle
+			if (isReceiver && !message.IsRead)
+			{
+				message.IsRead = true;
+				await _emailContext.SaveChangesAsync();
+			}
+
+			// 5. Mesajı detay sayfasına gönder
+			return View(message);
+		}
+
+		public IActionResult DeleteMessage(int id)
+		{
+			var value = _emailContext.Messages.Find(id);
+			_emailContext.Messages.Remove(value);
+			_emailContext.SaveChanges();
+			return RedirectToAction("Inbox");
+		}
+
+		[HttpGet]
+		public async Task<IActionResult> MarkAsUnread(int id)
+		{
+			var user = await _userManager.GetUserAsync(User);
+			var message = await _emailContext.Messages.FindAsync(id);
+
+			if (user == null || message == null)
+				return NotFound();
+
+			if (message.ReceiverEmail != user.Email)
+				return Forbid();
+
+			message.IsRead = false;
+
+			await _emailContext.SaveChangesAsync();
+
+			return RedirectToAction("MessageDetail", new { id });
+		}
+
+		[HttpGet]
+		public async Task<IActionResult> ToggleStar(int id)
+		{
+			var user = await _userManager.GetUserAsync(User);
+			var message = await _emailContext.Messages.FindAsync(id);
+
+			if (user == null || message == null)
+				return NotFound();
+
+			if (message.ReceiverEmail != user.Email &&
+				message.SenderEmail != user.Email)
+				return Forbid();
+
+			message.IsStarred = !message.IsStarred;
+
+			await _emailContext.SaveChangesAsync();
+
+			return RedirectToAction("MessageDetail", new { id });
+		}
+
+		[HttpGet]
+		public async Task<IActionResult> Starred()
+		{
+			var user = await _userManager.GetUserAsync(User);
+
+			if (user == null)
+				return Challenge();
+
+			var starredMessages = await _emailContext.Messages
+				.Where(x => (x.SenderEmail == user.Email ||
+							 x.ReceiverEmail == user.Email)
+							 && x.IsStarred)
+				.OrderByDescending(x => x.SendDate)
+				.ToListAsync();
+
+			return View(starredMessages);
+		}
+
+		[HttpGet]
+		public async Task<IActionResult> SaveToDraft(int id)
+		{
+			var user = await _userManager.GetUserAsync(User);
+			var message = await _emailContext.Messages.FindAsync(id);
+
+			if (user == null || message == null)
+				return NotFound();
+
+			if (message.SenderEmail != user.Email)
+				return Forbid();
+
+			message.IsDraft = true;
+
+			await _emailContext.SaveChangesAsync();
+
+			return RedirectToAction("Drafts", "Message");
+		}
+
+
 
 
 	}
