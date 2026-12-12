@@ -198,9 +198,14 @@
 
             <!-- İşlemler -->
             <div class="compose-actions">
-                <button type="submit" class="btn btn-primary compose-send" id="sendBtn">
+                <button type="submit" name="isDraft" value="false" class="btn btn-primary compose-send" id="sendBtn">
                     <i class="bi bi-send-fill"></i>
                     <span>Gönder</span>
+                </button>
+
+                <button type="submit" name="isDraft" value="true" formnovalidate class="btn btn-outline-secondary" id="draftBtn">
+                    <i class="bi bi-file-earmark-text me-1"></i>
+                    <span>Taslağa Kaydet</span>
                 </button>
 
                 <a asp-action="Inbox" class="icon-btn" id="discardBtn"
@@ -222,10 +227,12 @@
     (function () {
         const form = document.getElementById('composeForm');
         const sendBtn = document.getElementById('sendBtn');
+        const draftBtn = document.getElementById('draftBtn'); // 1. Buraya ekle
         const textarea = form.querySelector('textarea');
         const counter = document.getElementById('charCounter');
         const discardBtn = document.getElementById('discardBtn');
         let submitting = false;
+        let isDraftSubmit = false; // 2. Buraya ekle
 
         // Karakter sayacı
         const updateCounter = () => {
@@ -242,8 +249,18 @@
             }
         });
 
+        // 3. Taslak butonuna basılınca validasyonu atla ve çıkış uyarısını kapat
+        if (draftBtn) {
+            draftBtn.addEventListener('click', () => {
+                isDraftSubmit = true;
+                submitting = true;
+            });
+        }
+
         // Çift gönderimi engelle
         form.addEventListener('submit', (e) => {
+            if (isDraftSubmit) return; // 4. Taslak kaydında "Gönderiliyor…" durumuna geçme
+
             if (!form.checkValidity()) return;
             if (submitting) { e.preventDefault(); return; }
             submitting = true;

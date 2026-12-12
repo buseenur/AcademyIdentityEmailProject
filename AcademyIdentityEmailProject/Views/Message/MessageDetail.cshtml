@@ -133,16 +133,7 @@
                     <i class="bi @(Model.IsStarred ? "bi-star-fill" : "bi-star") me-1"></i>
                     @(Model.IsStarred ? "Yıldızlı" : "Yıldızla")
                 </a>
-
-                @if (ViewBag.IsSender == true)
-                {
-                    <a href="/Message/SaveToDraft/@Model.MessageId"
-                       class="btn btn-postane-outline"
-                       title="Bu mesajı taslak olarak kaydet">
-                        <i class="bi bi-file-earmark-text me-1"></i>
-                        Taslağa Kaydet
-                    </a>
-                }
+              
             </div>
 
             <div class="d-flex align-items-center gap-2">
@@ -153,8 +144,11 @@
                     </span>
                 }
 
-                <a href="/Message/MoveToTrash/@Model.MessageId" class="btn btn-postane-outline text-danger"
-                   onclick="return confirm('Bu mesajı çöp kutusuna taşımak istediğinize emin misiniz?');">
+                <a asp-controller="Message"
+                   asp-action="DeleteMessage"
+                   asp-route-id="@Model.MessageId"
+                   class="btn btn-postane-outline text-danger"
+                   onclick="return confirm('Bu mesajı kalıcı olarak silmek istediğinize emin misiniz?');">
                     <i class="bi bi-trash me-1"></i> Sil
                 </a>
             </div>

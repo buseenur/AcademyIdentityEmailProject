@@ -87,19 +87,55 @@ namespace AcademyIdentityEmailProject.Controllers
 			return View();
 		}
 
+
 		[HttpPost]
-		public async Task<IActionResult> CreateMessage(Message message)
+		public async Task<IActionResult> CreateMessage(Message message, bool isDraft = false)
 		{
-			var values = await _userManager.GetUserAsync(User);
+			var user = await _userManager.GetUserAsync(User);
+			if (user == null)
+				return Challenge();
+
+			if (!isDraft && !ModelState.IsValid)
+				return View(message);
 
 			message.SendDate = DateTime.Now;
-			message.SenderEmail = values.Email;
+			message.SenderEmail = user.Email;
+			message.ReceiverEmail = string.IsNullOrWhiteSpace(message.ReceiverEmail)
+				? (isDraft ? "(Alıcı Belirtilmedi)" : string.Empty)
+				: message.ReceiverEmail.Trim();
+			message.Subject = string.IsNullOrWhiteSpace(message.Subject)
+				? (isDraft ? "(Konusuz Taslak)" : string.Empty)
+				: message.Subject.Trim();
+			message.MessageDetail = message.MessageDetail ?? string.Empty;
 			message.IsRead = false;
-			message.CategoryId = 1;
+			message.IsDraft = isDraft;
+			message.CategoryId = message.CategoryId == 0 ? 1 : message.CategoryId;
+
 			_emailContext.Messages.Add(message);
-			_emailContext.SaveChanges();
+			await _emailContext.SaveChangesAsync();
+
+			if (isDraft)
+			{
+				TempData["SuccessMessage"] = "Mesaj taslaklara kaydedildi.";
+				return RedirectToAction("Drafts");
+			}
+
 			return RedirectToAction("Sendbox");
 		}
+
+		//[HttpPost]
+		//public async Task<IActionResult> CreateMessage(Message message)
+		//{
+		//	var values = await _userManager.GetUserAsync(User);
+
+		//	message.SendDate = DateTime.Now;
+		//	message.SenderEmail = values.Email;
+		//	message.IsRead = false;
+		//	message.CategoryId = 1;
+		//	_emailContext.Messages.Add(message);
+		//	_emailContext.SaveChanges();
+		//	return RedirectToAction("Sendbox");
+		//}
 
 		[HttpGet]
 		public async Task<IActionResult> MessageDetail(int id)
