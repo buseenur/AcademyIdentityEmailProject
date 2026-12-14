@@ -187,7 +187,28 @@
                        aria-label="Konu">
             </div>
             <span asp-validation-for="Subject" class="compose-error"></span>
-
+            <!-- Kategori -->
+            <div class="compose-field">
+                <label asp-for="CategoryId">Kategori</label>
+                <select asp-for="CategoryId"
+                        class="form-select border-0 bg-transparent shadow-none ps-0"
+                        style="flex: 1; font-size: .95rem;"
+                        aria-label="Kategori">
+                    @if (ViewBag.CategoryList is IEnumerable<Category> categoryList && categoryList.Any())
+                    {
+                        foreach (var cat in categoryList.OrderBy(c => c.CategoryId))
+                        {
+                            <option value="@cat.CategoryId">@cat.CategoryName</option>
+                        }
+                    }
+                    else
+                    {
+                        <option value="">Kategori bulunamadı</option>
+                    }
+                </select>
+                <i class="bi bi-tag field-icon"></i>
+            </div>
+            <span asp-validation-for="CategoryId" class="compose-error"></span>
             <!-- Mesaj -->
             <div class="compose-body">
                 <textarea asp-for="MessageDetail" required maxlength="5000"

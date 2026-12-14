@@ -1,29 +1,115 @@
-﻿@model AcademyIdentityEmailProject.Entities.AppUser
+﻿@using AcademyIdentityEmailProject.Entities
+@model AppUser
+
+@{
+    var searchQuery = ViewBag.SearchQuery as string;
+    var foundMessages = ViewBag.FoundMessages as List<Message> ?? new List<Message>();
+}
+
+<style>
+    .navbar-search-box {
+        position: relative;
+        flex: 1;
+        max-width: 480px;
+    }
+
+    .navbar-search-dropdown {
+        position: absolute;
+        top: calc(100% + 6px);
+        left: 0;
+        right: 0;
+        z-index: 1050;
+        background-color: #ffffff;
+        border: 1px solid rgba(59, 110, 82, 0.22);
+        border-radius: 10px;
+        box-shadow: 0 10px 24px rgba(0, 0, 0, 0.08);
+        max-height: 360px;
+        overflow-y: auto;
+    }
+
+    .navbar-search-row {
+        display: block;
+        padding: .7rem .95rem;
+        border-bottom: 1px solid #f8f6f0;
+        text-decoration: none;
+        color: inherit;
+    }
+
+        .navbar-search-row:last-child {
+            border-bottom: 0;
+        }
+
+        .navbar-search-row:hover {
+            background-color: #f8f6f0;
+        }
+
+    .navbar-search-snippet {
+        font-size: .78rem;
+        color: #6c757d;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+</style>
 
 <header class="app-navbar">
     <button type="button" class="icon-btn" id="sidebarToggle" aria-label="Menüyü aç/kapat">
         <i class="bi bi-layout-sidebar"></i>
     </button>
 
-    <form class="navbar-search" role="search" action="#">
-        <i class="bi bi-search"></i>
-        <input type="search" placeholder="Mesaj, kişi veya dosya ara…" aria-label="Genel arama">
-    </form>
+    <div class="navbar-search-box">
+        <form class="navbar-search" role="search" method="get">
+            <i class="bi bi-search"></i>
+            <input type="search"
+                   name="query"
+                   value="@searchQuery"
+                   placeholder="Mesaj, konu veya kişi ara…"
+                   aria-label="Mesaj arama">
+        </form>
+
+        @if (!string.IsNullOrWhiteSpace(searchQuery))
+        {
+            <div class="navbar-search-dropdown">
+                @if (foundMessages.Any())
+                {
+                    @foreach (var m in foundMessages)
+                    {
+                        var preview = !string.IsNullOrEmpty(m.MessageDetail) && m.MessageDetail.Length > 60
+                        ? m.MessageDetail.Substring(0, 60) + "…"
+                        : m.MessageDetail;
+
+                        <a asp-controller="Message"
+                           asp-action="MessageDetail"
+                           asp-route-id="@m.MessageId"
+                           class="navbar-search-row">
+                            <div class="d-flex justify-content-between align-items-center gap-2">
+                                <span class="fw-semibold small text-dark">@m.Subject</span>
+                                <span class="text-muted" style="font-size: .72rem;">@m.SendDate.ToString("dd MMM")</span>
+                            </div>
+                            <div class="text-muted" style="font-size: .75rem;">
+                                @(m.SenderEmail == Model.Email ? $"Kime: {m.ReceiverEmail}" : $"Kimden: {m.SenderEmail}")
+                            </div>
+                            <div class="navbar-search-snippet">@preview</div>
+                        </a>
+                    }
+                }
+                else
+                {
+                    <div class="p-3 text-muted small">
+                        "<strong>@searchQuery</strong>" kelimesinin geçtiği mesaj bulunamadı.
+                    </div>
+                }
+            </div>
+        }
+    </div>
 
     <div class="navbar-actions">
-        <button type="button" class="icon-btn" data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-title="Bildirimler" aria-label="Bildirimler">
-            <i class="bi bi-bell"></i>
-            <span class="notify-dot"></span>
-        </button>
-        <button type="button" class="icon-btn" data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-title="Yardım" aria-label="Yardım">
-            <i class="bi bi-question-circle"></i>
-        </button>
 
         <span class="navbar-divider"></span>
 
         <div class="dropdown">
             <button type="button" class="user-toggle dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
-                <span class="user-avatar">@Model.Name.Substring(0,1)@Model.SurName.Substring(0,1)</span>
+                <span class="user-avatar">@Model.Name.Substring(0, 1)@Model.SurName.Substring(0, 1)</span>
                 <span class="d-none d-md-block">
                     <span class="user-name">@Model.Name</span>
                     <span class="user-email">@Model.Email</span>
@@ -35,8 +121,7 @@
                     <span class="user-name">@Model.Name</span>
                     <span class="user-email">@Model.Email</span>
                 </li>
-                <li><a class="dropdown-item" href="#"><i class="bi bi-person"></i>Profilim</a></li>
-                <li><a class="dropdown-item" href="#"><i class="bi bi-gear"></i>Ayarlar</a></li>
+                <li><a class="dropdown-item" href="/Profil/Index"><i class="bi bi-person"></i>Profilim</a></li>
                 <li><hr class="dropdown-divider"></li>
                 <li>
                     <form asp-controller="Login" asp-action="Logout" method="post">

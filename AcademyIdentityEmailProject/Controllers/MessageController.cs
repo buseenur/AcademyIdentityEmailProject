@@ -1,9 +1,10 @@
 ﻿using AcademyIdentityEmailProject.Context;
 using AcademyIdentityEmailProject.Entities;
-using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.EntityFrameworkCore;
 using System.Threading.Tasks;
 
 namespace AcademyIdentityEmailProject.Controllers
@@ -82,8 +83,9 @@ namespace AcademyIdentityEmailProject.Controllers
 		}
 
 		[HttpGet]
-		public IActionResult CreateMessage()
+		public async Task<IActionResult> CreateMessage()
 		{
+			await LoadCategoriesAsync();
 			return View();
 		}
 
@@ -121,6 +123,16 @@ namespace AcademyIdentityEmailProject.Controllers
 			}
 
 			return RedirectToAction("Sendbox");
+		}
+
+		private async Task LoadCategoriesAsync(int? selectedId = null)
+		{
+			var categories = await _emailContext.Categories
+				.OrderBy(x => x.CategoryName) // veya .OrderBy(x => x.CategoryId)
+				.ToListAsync();
+
+			ViewBag.Categories = new SelectList(categories, "CategoryId", "CategoryName", selectedId);
+			ViewBag.CategoryList = categories; // İstersen Razor'da doğrudan @foreach ile de gezebilirsin
 		}
 
 		//[HttpPost]
